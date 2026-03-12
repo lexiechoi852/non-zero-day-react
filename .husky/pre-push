@@ -1,0 +1,16 @@
+. "$(dirname "$0")/_/husky.sh"
+
+if git diff --cached --name-only | grep '^frontend/' > /dev/null; then
+  echo "🚀 Running frontend pre-push checks..."
+
+  echo "🏗️ Building frontend project..."
+  if ! cd frontend && pnpm run build; then
+    echo "❌ Frontend build failed."
+    echo "👉 Check the build errors above."
+    exit 1
+  fi
+
+  echo "✅ Frontend build successful!"
+else
+  echo "ℹ️ No frontend changes detected. Skipping build."
+fi

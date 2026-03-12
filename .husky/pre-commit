@@ -1,0 +1,30 @@
+. "$(dirname "$0")/_/husky.sh"
+
+# Only run frontend checks if frontend files were changed
+if git diff --cached --name-only | grep '^frontend/' > /dev/null; then
+  echo "🏗️ Running frontend pre-commit checks..."
+
+  echo "🎨 Checking formatting..."
+  if ! cd frontend && pnpm run check-format; then
+    echo "❌ Prettier formatting check failed."
+    echo "👉 Run: pnpm run format"
+    exit 1
+  fi
+
+  echo "🔍 Checking lint rules..."
+  if ! pnpm run check-lint; then
+    echo "❌ ESLint check failed."
+    echo "👉 Run: pnpm run lint"
+    exit 1
+  fi
+
+  echo "🧠 Checking types..."
+  if ! pnpm run check-types; then
+    echo "❌ TypeScript type check failed."
+    exit 1
+  fi
+
+  echo "✅ Frontend pre-commit checks passed!"
+else
+  echo "ℹ️ No frontend changes detected. Skipping frontend checks."
+fi
